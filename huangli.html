@@ -1,84 +1,392 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>今日黃曆</title>
-<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.min.js"></script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:"SimSun",serif;}
-body{background:#fff;color:#000;padding:18px;font-size:18px;line-height:1.7;}
-h1{font-size:26px;color:#a00;margin-bottom:12px;}
-.info{margin:8px 0;}
-.yi{color:#006600;font-weight:bold;}
-.ji{color:#b30000;font-weight:bold;}
-.box{border:1px solid #222;padding:16px;border-radius:6px;max-width:600px;}
-.err{color:#b30000;}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>老黄历 - Kindle摆件版</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      color: #000000;
+      font-family: "Songti SC", "SimSun", "STSong", "Noto Serif CJK SC", serif;
+      -webkit-font-smoothing: none;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    table.almanac-card {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #000000;
+      background-color: #ffffff;
+      table-layout: fixed;
+    }
+
+    table.almanac-card td {
+      border: 1.5px solid #000000;
+      vertical-align: middle;
+    }
+
+    /* 顶部左侧主日期区 */
+    .main-date-cell {
+      width: 63%;
+      text-align: center;
+      padding: 24px 10px;
+    }
+
+    .solar-date {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #000000;
+      margin-bottom: 14px;
+    }
+
+    .lunar-date {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      line-height: 1.15;
+      color: #000000;
+      margin-bottom: 18px;
+    }
+
+    .ganzhi-line {
+      font-size: 18px;
+      font-weight: 700;
+      color: #000000;
+      letter-spacing: 0.5px;
+    }
+
+    /* 顶部右侧四栏属性 */
+    .side-cell {
+      width: 37%;
+      padding: 11px 12px;
+    }
+
+    .side-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .side-table td {
+      border: none !important;
+      padding: 0;
+      vertical-align: middle;
+    }
+
+    .side-label {
+      width: 44%;
+      font-size: 16px;
+      font-weight: 700;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    .side-val {
+      width: 56%;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #000000;
+    }
+
+    /* 中部宜忌区 */
+    .yiji-cell {
+      padding: 22px 18px;
+    }
+
+    .yiji-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .yiji-table td {
+      border: none !important;
+      vertical-align: top;
+    }
+
+    .yiji-row-spacer td {
+      padding-bottom: 20px;
+    }
+
+    .badge-col {
+      width: 54px;
+      padding-top: 2px;
+    }
+
+    .badge-yi {
+      display: inline-block;
+      width: 38px;
+      height: 38px;
+      line-height: 34px;
+      text-align: center;
+      border: 2px solid #000000;
+      border-radius: 50%;
+      font-size: 20px;
+      font-weight: 700;
+      color: #000000;
+      background-color: #ffffff;
+    }
+
+    .badge-ji {
+      display: inline-block;
+      width: 38px;
+      height: 38px;
+      line-height: 34px;
+      text-align: center;
+      border: 2px solid #000000;
+      border-radius: 50%;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: #000000;
+    }
+
+    .yiji-text {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: #000000;
+      word-break: break-word;
+    }
+
+    /* 底部吉神宜趋 */
+    .jishen-cell {
+      padding: 15px 18px;
+    }
+
+    .jishen-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .jishen-table td {
+      border: none !important;
+      vertical-align: top;
+    }
+
+    .jishen-label {
+      width: 92px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .jishen-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.5;
+    }
+  </style>
 </head>
 <body>
-<div class="box">
-  <div id="out">正在載入黃曆……</div>
-</div>
+  <div class="wrapper">
+    <table class="almanac-card">
+      <tr>
+        <td class="main-date-cell" rowspan="4">
+          <div id="solarDate" class="solar-date">----年--月--日</div>
+          <div id="lunarDate" class="lunar-date">----</div>
+          <div id="ganzhiLine" class="ganzhi-line">----年 [-] ---月 ---日</div>
+        </td>
+        <td class="side-cell">
+          <table class="side-table">
+            <tr>
+              <td class="side-label">五行</td>
+              <td id="wuxingVal" class="side-val">--</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td class="side-cell">
+          <table class="side-table">
+            <tr>
+              <td class="side-label">值神</td>
+              <td id="zhishenVal" class="side-val">--</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td class="side-cell">
+          <table class="side-table">
+            <tr>
+              <td class="side-label">冲煞</td>
+              <td id="chongshaVal" class="side-val">--</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td class="side-cell">
+          <table class="side-table">
+            <tr>
+              <td class="side-label">胎神</td>
+              <td id="taishenVal" class="side-val">--</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td class="yiji-cell" colspan="2">
+          <table class="yiji-table">
+            <tr class="yiji-row-spacer">
+              <td class="badge-col"><span class="badge-yi">宜</span></td>
+              <td id="yiList" class="yiji-text">--</td>
+            </tr>
+            <tr>
+              <td class="badge-col"><span class="badge-ji">忌</span></td>
+              <td id="jiList" class="yiji-text">--</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td class="jishen-cell" colspan="2">
+          <table class="jishen-table">
+            <tr>
+              <td class="jishen-label">吉神宜趋</td>
+              <td id="jishenList" class="jishen-val">--</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
 
-<script>
-function safeCall(fn, fallback) {
-  try {
-    var val = fn();
-    return (val === undefined || val === null || val === "") ? fallback : val;
-  } catch (e) {
-    return fallback;
-  }
-}
+  <!-- 若下载到本地使用，可将下方 src 改为 "lunar.min.js" 实现纯离线运行 -->
+  <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.min.js"></script>
+  <script>
+    (function () {
+      var currentRenderedKey = '';
 
-function joinItems(val) {
-  if (Array.isArray(val)) {
-    return val.length > 0 ? val.join("、") : "無";
-  }
-  return val ? String(val) : "無";
-}
+      function getTargetDate() {
+        var search = window.location.search || '';
+        var match = search.match(/[?&]date=(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (match) {
+          return {
+            year: parseInt(match[1], 10),
+            month: parseInt(match[2], 10),
+            day: parseInt(match[3], 10),
+            isFixed: true
+          };
+        }
+        var now = new Date();
+        return {
+          year: now.getFullYear(),
+          month: now.getMonth() + 1,
+          day: now.getDate(),
+          isFixed: false
+        };
+      }
 
-window.addEventListener("DOMContentLoaded", function () {
-  var outEl = document.getElementById("out");
+      function formatWuxing(naYin) {
+        if (!naYin || naYin.length <= 2) return naYin || '--';
+        return naYin.slice(0, 2) + '<br>' + naYin.slice(2);
+      }
 
-  if (typeof Solar === "undefined" || typeof Lunar === "undefined") {
-    outEl.innerHTML = '<div class="err">黃曆套件載入失敗，請檢查網路連線。</div>';
-    return;
-  }
+      function formatTaishen(taiShen) {
+        if (!taiShen) return '--';
+        if (taiShen.indexOf(' ') !== -1) {
+          return taiShen.split(' ').join('<br>');
+        }
+        if (taiShen.length >= 6) {
+          return taiShen.slice(0, 2) + '<br>' + taiShen.slice(2, 4) + '<br>' + taiShen.slice(4);
+        }
+        return taiShen;
+      }
 
-  try {
-    var now = new Date();
-    var s = Solar.fromYmd(now.getFullYear(), now.getMonth() + 1, now.getDate());
-    var l = s.getLunar();
+      function renderAlmanac(force) {
+        if (typeof Solar === 'undefined') return;
 
-    var titleText = s.getYear() + "年" + s.getMonth() + "月" + s.getDay() + "日 農曆" + l.getMonthInChinese() + "月" + l.getDayInChinese();
-    var ganZhi = l.getYearGan() + l.getYearZhi() + "年 " + l.getMonthGan() + l.getMonthZhi() + "月 " + l.getDayGan() + l.getDayZhi() + "日";
-    var shengXiao = safeCall(function () { return l.getYearShengXiao(); }, "無");
-    var zhiShen = safeCall(function () { return l.getDayZhiShen(); }, "無");
-    var naYin = safeCall(function () { return l.getDayNaYin(); }, "無");
-    var chong = safeCall(function () { return l.getDayChongDesc(); }, "無");
-    var sha = safeCall(function () { return l.getDaySha(); }, "");
-    var chongSha = sha ? (chong + "（煞" + sha + "）") : chong;
-    var taiShen = safeCall(function () { return l.getDayPositionTai(); }, "無");
-    var yi = joinItems(safeCall(function () { return l.getDayYi(); }, []));
-    var ji = joinItems(safeCall(function () { return l.getDayJi(); }, []));
-    var jiShen = joinItems(safeCall(function () { return l.getDayJiShen(); }, []));
+        var info = getTargetDate();
+        var dateKey = info.year + '-' + info.month + '-' + info.day;
 
-    outEl.innerHTML =
-      "<h1>" + titleText + "</h1>" +
-      '<div class="info">干支：' + ganZhi + "</div>" +
-      '<div class="info">生肖：' + shengXiao + "</div>" +
-      '<div class="info">值神：' + zhiShen + "</div>" +
-      '<div class="info">五行納音：' + naYin + "</div>" +
-      '<div class="info">沖煞：' + chongSha + "</div>" +
-      '<div class="info">胎神：' + taiShen + "</div>" +
-      '<div class="info yi">宜：' + yi + "</div>" +
-      '<div class="info ji">忌：' + ji + "</div>" +
-      '<div class="info">吉神宜趨：' + jiShen + "</div>";
-  } catch (err) {
-    outEl.innerHTML = '<div class="err">渲染黃曆時發生錯誤：' + err.message + "</div>";
-  }
-});
-</script>
+        // 日期未变化且非强制刷新时，跳过重绘以节省墨水屏刷新与电量
+        if (!force && dateKey === currentRenderedKey) {
+          return;
+        }
+        currentRenderedKey = dateKey;
+
+        var solar = Solar.fromYmd(info.year, info.month, info.day);
+        var lunar = solar.getLunar();
+
+        document.getElementById('solarDate').innerHTML =
+          info.year + '年' + info.month + '月' + info.day + '日';
+
+        var monthChinese = lunar.getMonthInChinese();
+        if (monthChinese === '十二') monthChinese = '腊';
+        if (monthChinese === '一') monthChinese = '正';
+        document.getElementById('lunarDate').innerHTML =
+          monthChinese + '月' + lunar.getDayInChinese();
+
+        var yearGanZhi = lunar.getYearInGanZhi();
+        var yearShengXiao = lunar.getYearShengXiao();
+        var monthGanZhi = lunar.getMonthInGanZhi();
+        var dayGanZhi = lunar.getDayInGanZhi();
+        document.getElementById('ganzhiLine').innerHTML =
+          yearGanZhi + '年 [' + yearShengXiao + '] ' + monthGanZhi + '月 ' + dayGanZhi + '日';
+
+        document.getElementById('wuxingVal').innerHTML = formatWuxing(lunar.getDayNaYin());
+        document.getElementById('zhishenVal').innerHTML = lunar.getDayTianShen() || '--';
+
+        var chongDesc = lunar.getDayShengXiao() + '日<br>冲' + lunar.getDayChongDesc() + '<br>煞' + lunar.getDaySha();
+        document.getElementById('chongshaVal').innerHTML = chongDesc;
+
+        document.getElementById('taishenVal').innerHTML = formatTaishen(lunar.getDayPositionTai());
+
+        var yi = lunar.getDayYi();
+        document.getElementById('yiList').innerHTML = (yi && yi.length > 0) ? yi.join(' ') : '诸事不宜';
+
+        var ji = lunar.getDayJi();
+        document.getElementById('jiList').innerHTML = (ji && ji.length > 0) ? ji.join(' ') : '诸事皆宜';
+
+        var jiShen = lunar.getDayJiShen();
+        document.getElementById('jishenList').innerHTML = (jiShen && jiShen.length > 0) ? jiShen.join(' ') : '无';
+      }
+
+      function checkDayRollover() {
+        renderAlmanac(false);
+      }
+
+      // 1. 页面加载完成立即渲染
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          renderAlmanac(true);
+        });
+      } else {
+        renderAlmanac(true);
+      }
+
+      // 2. 跨天自动轮询：每 30 秒检查一次是否跨过 0 点
+      setInterval(checkDayRollover, 30000);
+
+      // 3. 屏幕唤醒或切回浏览器时立刻检查日期
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+          checkDayRollover();
+        }
+      });
+      window.addEventListener('focus', checkDayRollover);
+    })();
+  </script>
 </body>
 </html>
