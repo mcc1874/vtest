@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日黄历</title>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.9/lunar.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"SimSun",serif;}
+body{background:#fff;color:#000;padding:18px;font-size:18px;line-height:1.7;}
+h1{font-size:30px;color:#a00;margin-bottom:8px;}
+.info{margin:10px 0;}
+.yi{color:#050;font-weight:bold;}
+.ji{color:#a00;font-weight:bold;}
+.box{border:1px solid #222;padding:16px;border-radius:6px;}
+</style>
+</head>
+<body>
+<div class="box">
+  <div id="out"></div>
+</div>
+<script>
+const s = Solar.fromDate(new Date());
+const l = s.getLunar();
+const html = `
+<h1>${s.getYear()}年${s.getMonth()}月${s.getDay()}日  ${l.getMonthInChinese()}月${l.getDayInChinese()}</h1>
+<div class="info">干支：${l.getYearGan()}${l.getYearZhi()}年 ${l.getMonthGan()}${l.getMonthZhi()}月 ${l.getDayGan()}${l.getDayZhi()}日</div>
+<div class="info">生肖：${l.getYearZhiShengXiao()}</div>
+<div class="info">值神：${l.getZhiShen()}</div>
+<div class="info">五行纳音：${l.getNaYin()}</div>
+<div class="info">冲煞：${l.getChong()}</div>
+<div class="info">胎神：${l.getTaiShen()}</div>
+<div class="info yi">宜：${l.getYi()}</div>
+<div class="info ji">忌：${l.getJi()}</div>
+<div class="info">吉神宜趋：${l.getJiShen()}</div>
+`;
+document.getElementById("out").innerHTML = html;
+</script>
+</body>
+</html>
