@@ -1,40 +1,84 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>今日黄历</title>
-<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.9/lunar.min.js"></script>
+<title>今日黃曆</title>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:"SimSun",serif;}
 body{background:#fff;color:#000;padding:18px;font-size:18px;line-height:1.7;}
-h1{font-size:30px;color:#a00;margin-bottom:8px;}
-.info{margin:10px 0;}
-.yi{color:#050;font-weight:bold;}
-.ji{color:#a00;font-weight:bold;}
-.box{border:1px solid #222;padding:16px;border-radius:6px;}
+h1{font-size:26px;color:#a00;margin-bottom:12px;}
+.info{margin:8px 0;}
+.yi{color:#006600;font-weight:bold;}
+.ji{color:#b30000;font-weight:bold;}
+.box{border:1px solid #222;padding:16px;border-radius:6px;max-width:600px;}
+.err{color:#b30000;}
 </style>
 </head>
 <body>
 <div class="box">
-  <div id="out"></div>
+  <div id="out">正在載入黃曆……</div>
 </div>
+
 <script>
-const s = Solar.fromDate(new Date());
-const l = s.getLunar();
-const html = `
-<h1>${s.getYear()}年${s.getMonth()}月${s.getDay()}日  ${l.getMonthInChinese()}月${l.getDayInChinese()}</h1>
-<div class="info">干支：${l.getYearGan()}${l.getYearZhi()}年 ${l.getMonthGan()}${l.getMonthZhi()}月 ${l.getDayGan()}${l.getDayZhi()}日</div>
-<div class="info">生肖：${l.getYearZhiShengXiao()}</div>
-<div class="info">值神：${l.getZhiShen()}</div>
-<div class="info">五行纳音：${l.getNaYin()}</div>
-<div class="info">冲煞：${l.getChong()}</div>
-<div class="info">胎神：${l.getTaiShen()}</div>
-<div class="info yi">宜：${l.getYi()}</div>
-<div class="info ji">忌：${l.getJi()}</div>
-<div class="info">吉神宜趋：${l.getJiShen()}</div>
-`;
-document.getElementById("out").innerHTML = html;
+function safeCall(fn, fallback) {
+  try {
+    var val = fn();
+    return (val === undefined || val === null || val === "") ? fallback : val;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function joinItems(val) {
+  if (Array.isArray(val)) {
+    return val.length > 0 ? val.join("、") : "無";
+  }
+  return val ? String(val) : "無";
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+  var outEl = document.getElementById("out");
+
+  if (typeof Solar === "undefined" || typeof Lunar === "undefined") {
+    outEl.innerHTML = '<div class="err">黃曆套件載入失敗，請檢查網路連線。</div>';
+    return;
+  }
+
+  try {
+    var now = new Date();
+    var s = Solar.fromYmd(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    var l = s.getLunar();
+
+    var titleText = s.getYear() + "年" + s.getMonth() + "月" + s.getDay() + "日 農曆" + l.getMonthInChinese() + "月" + l.getDayInChinese();
+    var ganZhi = l.getYearGan() + l.getYearZhi() + "年 " + l.getMonthGan() + l.getMonthZhi() + "月 " + l.getDayGan() + l.getDayZhi() + "日";
+    var shengXiao = safeCall(function () { return l.getYearShengXiao(); }, "無");
+    var zhiShen = safeCall(function () { return l.getDayZhiShen(); }, "無");
+    var naYin = safeCall(function () { return l.getDayNaYin(); }, "無");
+    var chong = safeCall(function () { return l.getDayChongDesc(); }, "無");
+    var sha = safeCall(function () { return l.getDaySha(); }, "");
+    var chongSha = sha ? (chong + "（煞" + sha + "）") : chong;
+    var taiShen = safeCall(function () { return l.getDayPositionTai(); }, "無");
+    var yi = joinItems(safeCall(function () { return l.getDayYi(); }, []));
+    var ji = joinItems(safeCall(function () { return l.getDayJi(); }, []));
+    var jiShen = joinItems(safeCall(function () { return l.getDayJiShen(); }, []));
+
+    outEl.innerHTML =
+      "<h1>" + titleText + "</h1>" +
+      '<div class="info">干支：' + ganZhi + "</div>" +
+      '<div class="info">生肖：' + shengXiao + "</div>" +
+      '<div class="info">值神：' + zhiShen + "</div>" +
+      '<div class="info">五行納音：' + naYin + "</div>" +
+      '<div class="info">沖煞：' + chongSha + "</div>" +
+      '<div class="info">胎神：' + taiShen + "</div>" +
+      '<div class="info yi">宜：' + yi + "</div>" +
+      '<div class="info ji">忌：' + ji + "</div>" +
+      '<div class="info">吉神宜趨：' + jiShen + "</div>";
+  } catch (err) {
+    outEl.innerHTML = '<div class="err">渲染黃曆時發生錯誤：' + err.message + "</div>";
+  }
+});
 </script>
 </body>
 </html>
